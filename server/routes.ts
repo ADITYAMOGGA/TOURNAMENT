@@ -1,8 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-import { storage } from "./storage";
+import { storage, type InsertTournament } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertTournamentSchema, insertTournamentParticipantSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -47,13 +46,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/tournaments', isAuthenticated, async (req: any, res) => {
     try {
-      const validatedData = insertTournamentSchema.parse(req.body);
-      const tournament = await storage.createTournament(validatedData);
+      const tournamentData: InsertTournament = req.body;
+      const tournament = await storage.createTournament(tournamentData);
       res.status(201).json(tournament);
     } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid tournament data", errors: error.errors });
-      }
       console.error("Error creating tournament:", error);
       res.status(500).json({ message: "Failed to create tournament" });
     }

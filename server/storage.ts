@@ -1,19 +1,82 @@
-import {
-  users,
-  tournaments,
-  tournamentParticipants,
-  matchResults,
-  type User,
-  type UpsertUser,
-  type Tournament,
-  type InsertTournament,
-  type TournamentParticipant,
-  type InsertTournamentParticipant,
-  type MatchResult,
-  type InsertMatchResult,
-} from "@shared/schema";
-import { db } from "./db";
-import { eq, desc, and, sql } from "drizzle-orm";
+import { supabase } from "./db";
+
+// Types for Supabase tables
+export interface User {
+  id: string;
+  email?: string;
+  firstName?: string;
+  lastName?: string;
+  profileImageUrl?: string;
+  gamingUsername?: string;
+  totalWins: number;
+  totalEarnings: string;
+  globalRank?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UpsertUser {
+  id: string;
+  email?: string;
+  firstName?: string;
+  lastName?: string;
+  profileImageUrl?: string;
+  gamingUsername?: string;
+}
+
+export interface Tournament {
+  id: string;
+  name: string;
+  description?: string;
+  prizePool: string;
+  maxParticipants: number;
+  currentParticipants: number;
+  status: string;
+  entryFee: string;
+  startTime: string;
+  endTime?: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface InsertTournament {
+  name: string;
+  description?: string;
+  prizePool: string;
+  maxParticipants: number;
+  status?: string;
+  entryFee?: string;
+  startTime: string;
+  endTime?: string;
+  isActive?: boolean;
+}
+
+export interface TournamentParticipant {
+  id: string;
+  tournamentId: string;
+  userId: string;
+  registeredAt: string;
+  finalRank?: number;
+  kills?: number;
+  earnings: string;
+}
+
+export interface InsertTournamentParticipant {
+  tournamentId: string;
+  userId: string;
+}
+
+export interface MatchResult {
+  id: string;
+  tournamentId: string;
+  userId: string;
+  rank: number;
+  kills: number;
+  damage: number;
+  earnings: string;
+  createdAt: string;
+}
 
 export interface IStorage {
   // User operations (required for Replit Auth)
@@ -47,113 +110,168 @@ export interface IStorage {
 export class DatabaseStorage implements IStorage {
   // User operations (required for Replit Auth)
   async getUser(id: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.id, id));
-    return user;
+    const { data, error } = await supabase
+      .from('users')
+      .select('*')
+      .eq('id', id)
+      .single();
+    
+    if (error) return undefined;
+    return data;
   }
 
   async upsertUser(userData: UpsertUser): Promise<User> {
-    const [user] = await db
-      .insert(users)
-      .values(userData)
-      .onConflictDoUpdate({
-        target: users.id,
-        set: {
-          ...userData,
-          updatedAt: new Date(),
-        },
+    const { data, error } = await supabase
+      .from('users')
+      .upsert({
+        ...userData,
+        updatedAt: new Date().toISOString(),
+        totalWins: 0,
+        totalEarnings: "0.00",
+        createdAt: new Date().toISOString(),
       })
-      .returning();
-    return user;
+      .select()
+      .single();
+    
+    if (error) throw new Error(error.message);
+    return data;
   }
 
   // Tournament operations
   async getAllTournaments(): Promise<Tournament[]> {
-    return await db
-      .select()
-      .from(tournaments)
-      .where(eq(tournaments.isActive, true))
-      .orderBy(desc(tournaments.createdAt));
+    const { data, error } = await supabase
+      .from('tournaments')
+      .select('*')
+      .eq('isActive', true)
+      .order('createdAt', { ascending: false });
+    
+    if (error) throw new Error(error.message);
+    return data || [];
   }
 
   async getTournament(id: string): Promise<Tournament | undefined> {
-    const [tournament] = await db
-      .select()
-      .from(tournaments)
-      .where(eq(tournaments.id, id));
-    return tournament;
+    const { data, error } = await supabase
+      .from('tournaments')
+      .select('*')
+      .eq('id', id)
+      .single();
+    
+    if (error) return undefined;
+    return data;
   }
 
   async createTournament(tournament: InsertTournament): Promise<Tournament> {
-    const [created] = await db
-      .insert(tournaments)
-      .values(tournament)
-      .returning();
-    return created;
+    const { data, error } = await supabase
+      .from('tournaments')
+      .insert({
+        ...tournament,
+        currentParticipants: 0,
+        status: tournament.status || 'open',
+        entryFee: tournament.entryFee || "0.00",
+        isActive: tournament.isActive !== false,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      })
+      .select()
+      .single();
+    
+    if (error) throw new Error(error.message);
+    return data;
   }
 
   async updateTournament(id: string, updates: Partial<Tournament>): Promise<Tournament> {
-    const [updated] = await db
-      .update(tournaments)
-      .set({ ...updates, updatedAt: new Date() })
-      .where(eq(tournaments.id, id))
-      .returning();
-    return updated;
+    const { data, error } = await supabase
+      .from('tournaments')
+      .update({
+        ...updates,
+        updatedAt: new Date().toISOString(),
+      })
+      .eq('id', id)
+      .select()
+      .single();
+    
+    if (error) throw new Error(error.message);
+    return data;
   }
 
   // Tournament participation
   async joinTournament(data: InsertTournamentParticipant): Promise<TournamentParticipant> {
-    const [participant] = await db
-      .insert(tournamentParticipants)
-      .values(data)
-      .returning();
+    const { data: participant, error } = await supabase
+      .from('tournament_participants')
+      .insert({
+        ...data,
+        registeredAt: new Date().toISOString(),
+        earnings: "0.00",
+      })
+      .select()
+      .single();
+    
+    if (error) throw new Error(error.message);
 
     // Update tournament participant count
-    await db
-      .update(tournaments)
-      .set({
-        currentParticipants: sql`${tournaments.currentParticipants} + 1`,
-        updatedAt: new Date(),
-      })
-      .where(eq(tournaments.id, data.tournamentId));
+    await supabase.rpc('increment_tournament_participants', { 
+      tournament_id: data.tournamentId 
+    });
 
     return participant;
   }
 
   async getUserTournaments(userId: string): Promise<(TournamentParticipant & { tournament: Tournament })[]> {
-    return await db
-      .select()
-      .from(tournamentParticipants)
-      .innerJoin(tournaments, eq(tournamentParticipants.tournamentId, tournaments.id))
-      .where(eq(tournamentParticipants.userId, userId))
-      .orderBy(desc(tournamentParticipants.registeredAt));
+    const { data, error } = await supabase
+      .from('tournament_participants')
+      .select(`
+        *,
+        tournament:tournaments(*)
+      `)
+      .eq('userId', userId)
+      .order('registeredAt', { ascending: false });
+    
+    if (error) throw new Error(error.message);
+    return data || [];
   }
 
   async getTournamentParticipants(tournamentId: string): Promise<(TournamentParticipant & { user: User })[]> {
-    return await db
-      .select()
-      .from(tournamentParticipants)
-      .innerJoin(users, eq(tournamentParticipants.userId, users.id))
-      .where(eq(tournamentParticipants.tournamentId, tournamentId))
-      .orderBy(desc(tournamentParticipants.registeredAt));
+    const { data, error } = await supabase
+      .from('tournament_participants')
+      .select(`
+        *,
+        user:users(*)
+      `)
+      .eq('tournamentId', tournamentId)
+      .order('registeredAt', { ascending: false });
+    
+    if (error) throw new Error(error.message);
+    return data || [];
   }
 
   // Match results
-  async createMatchResult(result: InsertMatchResult): Promise<MatchResult> {
-    const [created] = await db
-      .insert(matchResults)
-      .values(result)
-      .returning();
-    return created;
+  async createMatchResult(result: any): Promise<MatchResult> {
+    const { data, error } = await supabase
+      .from('match_results')
+      .insert({
+        ...result,
+        createdAt: new Date().toISOString(),
+      })
+      .select()
+      .single();
+    
+    if (error) throw new Error(error.message);
+    return data;
   }
 
   async getUserMatchResults(userId: string): Promise<(MatchResult & { tournament: Tournament })[]> {
-    return await db
-      .select()
-      .from(matchResults)
-      .innerJoin(tournaments, eq(matchResults.tournamentId, tournaments.id))
-      .where(eq(matchResults.userId, userId))
-      .orderBy(desc(matchResults.createdAt))
+    const { data, error } = await supabase
+      .from('match_results')
+      .select(`
+        *,
+        tournament:tournaments(*)
+      `)
+      .eq('userId', userId)
+      .order('createdAt', { ascending: false })
       .limit(10);
+    
+    if (error) throw new Error(error.message);
+    return data || [];
   }
 
   // User statistics
