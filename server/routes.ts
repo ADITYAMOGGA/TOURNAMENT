@@ -74,7 +74,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Tournament is not open for registration" });
       }
 
-      if (tournament.currentParticipants >= tournament.maxParticipants) {
+      if ((tournament.currentParticipants ?? 0) >= tournament.maxParticipants) {
         return res.status(400).json({ message: "Tournament is full" });
       }
 

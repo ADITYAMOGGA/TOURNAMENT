@@ -149,16 +149,101 @@ export default function Landing() {
                 </div>
               </div>
             </div>
-            <div className="relative animate-float">
-              <img 
-                src="https://images.unsplash.com/photo-1542751371-adc38448a05e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600"
-                alt="Professional esports tournament arena with gaming setup"
-                className="rounded-2xl shadow-2xl w-full h-auto transform hover:scale-105 transition-transform duration-500"
-              />
-              <div className="absolute -bottom-6 -right-6 bg-white rounded-xl shadow-lg p-4 animate-float" style={{animationDelay: "1s"}}>
-                <div className="flex items-center space-x-3">
-                  <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-                  <span className="text-sm font-semibold text-gaming-black">Live Tournament</span>
+            {/* Website Features Preview */}
+            <div className="space-y-6">
+              {/* Tournament Creation Preview */}
+              <div className="bg-white rounded-xl shadow-lg p-6 animate-slideInUp border-l-4 border-fire-red">
+                <div className="flex items-center space-x-4 mb-4">
+                  <div className="w-12 h-12 bg-fire-red rounded-xl flex items-center justify-center">
+                    <Trophy className="text-white h-6 w-6" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold text-gaming-black">Create Tournament</h3>
+                    <p className="text-sm text-gray-600">Set up your own competitions</p>
+                  </div>
+                </div>
+                <div className="bg-gray-50 rounded-lg p-4 space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Prize Pool:</span>
+                    <span className="font-semibold text-fire-red">$5,000</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Max Players:</span>
+                    <span className="font-semibold text-gaming-black">64</span>
+                  </div>
+                  <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div className="bg-fire-red h-2 rounded-full w-3/4"></div>
+                  </div>
+                  <div className="text-xs text-gray-500">48/64 registered</div>
+                </div>
+              </div>
+
+              {/* Live Tournament Preview */}
+              <div className="bg-white rounded-xl shadow-lg p-6 animate-slideInUp border-l-4 border-green-500" style={{animationDelay: "0.2s"}}>
+                <div className="flex items-center space-x-4 mb-4">
+                  <div className="w-12 h-12 bg-green-500 rounded-xl flex items-center justify-center">
+                    <Users className="text-white h-6 w-6" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold text-gaming-black">Live Match</h3>
+                    <p className="text-sm text-gray-600">Watch teams compete</p>
+                  </div>
+                  <div className="ml-auto">
+                    <div className="flex items-center space-x-2">
+                      <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse"></div>
+                      <span className="text-sm font-semibold text-red-500">LIVE</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between bg-gray-50 rounded-lg p-3">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
+                        <span className="text-white text-xs font-bold">T1</span>
+                      </div>
+                      <span className="font-semibold text-gaming-black">Fire Squad</span>
+                    </div>
+                    <div className="text-sm">
+                      <span className="text-gray-600">Kills:</span>
+                      <span className="font-bold text-fire-red ml-1">23</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between bg-gray-50 rounded-lg p-3">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center">
+                        <span className="text-white text-xs font-bold">T2</span>
+                      </div>
+                      <span className="font-semibold text-gaming-black">Elite Warriors</span>
+                    </div>
+                    <div className="text-sm">
+                      <span className="text-gray-600">Kills:</span>
+                      <span className="font-bold text-fire-red ml-1">19</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Winning Preview */}
+              <div className="bg-white rounded-xl shadow-lg p-6 animate-slideInUp border-l-4 border-yellow-500" style={{animationDelay: "0.4s"}}>
+                <div className="flex items-center space-x-4 mb-4">
+                  <div className="w-12 h-12 bg-yellow-500 rounded-xl flex items-center justify-center">
+                    <Trophy className="text-white h-6 w-6" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold text-gaming-black">Victory Royale!</h3>
+                    <p className="text-sm text-gray-600">Congratulations Champion</p>
+                  </div>
+                </div>
+                <div className="text-center space-y-2">
+                  <div className="text-3xl font-bold text-yellow-500">🏆</div>
+                  <div className="text-lg font-bold text-gaming-black">You Won $2,500!</div>
+                  <div className="flex justify-center space-x-4 text-sm text-gray-600">
+                    <span>Rank: #1</span>
+                    <span>•</span>
+                    <span>Kills: 15</span>
+                    <span>•</span>
+                    <span>Damage: 2,847</span>
+                  </div>
                 </div>
               </div>
             </div>
