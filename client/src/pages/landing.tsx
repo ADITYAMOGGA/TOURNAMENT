@@ -1,14 +1,21 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Flame, Trophy, Shield, Users, Clock, Calendar } from "lucide-react";
+import { useLocation } from "wouter";
 
 export default function Landing() {
+  const [, setLocation] = useLocation();
+  
   const handleLogin = () => {
     window.location.href = "/api/login";
   };
 
   const handleSignup = () => {
     window.location.href = "/api/login";
+  };
+
+  const handleTournamentsPage = () => {
+    setLocation("/tournaments");
   };
 
   const features = [
@@ -78,7 +85,7 @@ export default function Landing() {
               </div>
               <div className="hidden md:flex space-x-8">
                 <a href="#home" className="text-gaming-black hover:text-fire-red transition-colors duration-200 font-medium">Home</a>
-                <a href="#tournaments" className="text-gray-600 hover:text-fire-red transition-colors duration-200 font-medium">Tournaments</a>
+                <button onClick={handleTournamentsPage} className="text-gray-600 hover:text-fire-red transition-colors duration-200 font-medium">Tournaments</button>
                 <a href="#about" className="text-gray-600 hover:text-fire-red transition-colors duration-200 font-medium">About</a>
                 <a href="#contact" className="text-gray-600 hover:text-fire-red transition-colors duration-200 font-medium">Contact</a>
               </div>
@@ -327,6 +334,7 @@ export default function Landing() {
           </div>
           <div className="text-center mt-12">
             <Button 
+              onClick={handleTournamentsPage}
               variant="outline"
               className="border-fire-red text-fire-red px-8 py-4 text-lg hover:bg-fire-red hover:text-white"
               data-testid="button-view-all-tournaments"

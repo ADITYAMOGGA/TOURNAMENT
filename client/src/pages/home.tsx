@@ -7,10 +7,12 @@ import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { Trophy, DollarSign, TrendingUp, Flame, Users, Clock } from "lucide-react";
 import { useEffect } from "react";
+import { useLocation } from "wouter";
 
 export default function Home() {
   const { user, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
 
   // Redirect to login if not authenticated
   useEffect(() => {
@@ -43,6 +45,10 @@ export default function Home() {
     window.location.href = "/api/logout";
   };
 
+  const handleTournamentsPage = () => {
+    setLocation("/tournaments");
+  };
+
   if (authLoading || !user) {
     return <LoadingPage />;
   }
@@ -60,7 +66,7 @@ export default function Home() {
               </div>
               <div className="hidden md:flex space-x-8">
                 <a href="#dashboard" className="text-gaming-black hover:text-fire-red transition-colors duration-200 font-medium">Dashboard</a>
-                <a href="#tournaments" className="text-gray-600 hover:text-fire-red transition-colors duration-200 font-medium">Tournaments</a>
+                <button onClick={handleTournamentsPage} className="text-gray-600 hover:text-fire-red transition-colors duration-200 font-medium">Tournaments</button>
                 <a href="#profile" className="text-gray-600 hover:text-fire-red transition-colors duration-200 font-medium">Profile</a>
               </div>
             </div>
@@ -175,7 +181,7 @@ export default function Home() {
                 <div className="text-center py-8">
                   <Trophy className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                   <p className="text-gray-600 mb-4">No active tournaments</p>
-                  <Button className="bg-fire-red text-white hover:bg-fire-red-dark" data-testid="button-browse-tournaments">
+                  <Button onClick={handleTournamentsPage} className="bg-fire-red text-white hover:bg-fire-red-dark" data-testid="button-browse-tournaments">
                     Browse Tournaments
                   </Button>
                 </div>
@@ -219,7 +225,7 @@ export default function Home() {
                 <div className="text-center py-8">
                   <Clock className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                   <p className="text-gray-600 mb-4">No recent matches</p>
-                  <Button className="bg-fire-red text-white hover:bg-fire-red-dark" data-testid="button-join-tournament">
+                  <Button onClick={handleTournamentsPage} className="bg-fire-red text-white hover:bg-fire-red-dark" data-testid="button-join-tournament">
                     Join Your First Tournament
                   </Button>
                 </div>

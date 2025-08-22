@@ -5,10 +5,12 @@ import { LoadingSkeleton } from "@/components/ui/loading";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { Flame, Trophy, Users, Clock, Calendar } from "lucide-react";
+import { useLocation } from "wouter";
 
 export default function Tournaments() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
 
   const { data: tournaments, isLoading } = useQuery({
     queryKey: ["/api/tournaments"],
@@ -65,7 +67,7 @@ export default function Tournaments() {
                 <span className="text-xl font-bold text-gaming-black">FF Tournament Pro</span>
               </div>
               <div className="hidden md:flex space-x-8">
-                <a href="/" className="text-gray-600 hover:text-fire-red transition-colors duration-200 font-medium">Home</a>
+                <button onClick={() => setLocation('/')} className="text-gray-600 hover:text-fire-red transition-colors duration-200 font-medium">Home</button>
                 <a href="#tournaments" className="text-gaming-black hover:text-fire-red transition-colors duration-200 font-medium">Tournaments</a>
                 <a href="#leaderboard" className="text-gray-600 hover:text-fire-red transition-colors duration-200 font-medium">Leaderboard</a>
               </div>
